@@ -18,6 +18,12 @@ import Prospects from './pages/Prospects';
 import Pipeline from './pages/Pipeline';
 import Payments from './pages/Payments';
 import Settings from './pages/Settings';
+import Prospection from './pages/Prospection';
+import CabinetModal from './components/CabinetModal';
+import { useCabinets } from './hooks/useCabinets';
+import { dueFollowUps, toCSV } from './utils/cabinets';
+import { todayISO } from './utils/dates';
+import { uid } from './utils/format';
 import { useAppStore } from './hooks/useAppStore';
 import { useHashRoute } from './hooks/useHashRoute';
 import { getDueFollowUps, getLatePayments } from './utils/business';
@@ -25,6 +31,7 @@ import { PAGES } from './utils/constants';
 
 const SUBTITLES = {
   dashboard: "Vue d'ensemble de votre activité",
+  prospection: 'Cabinets à démarcher autour de Nice',
   taches: 'Relances à effectuer',
   prospects: 'Tous vos contacts commerciaux',
   pipeline: 'Suivez l’avancement de chaque opportunité',
@@ -36,6 +43,7 @@ export default function App() {
   const [state, dispatch] = useAppStore();
   const { prospects, payments, settings } = state;
   const [page, navigate] = useHashRoute();
+  const { cabinets, saveCabinet, deleteCabinet } = useCabinets();
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Modale active : { kind: 'prospect' | 'payment' | 'confirm', data }
   const [modal, setModal] = useState(null);
@@ -83,6 +91,50 @@ export default function App() {
       },
     });
 
+  /* ---------- Prospection des cabinets ---------- */
+  const openCabinet = (cabinet) => setModal({ kind: 'cabinet', data: cabinet });
+
+  const askDeleteCabinet = (c) =>
+    setModal({
+      kind: 'confirm',
+      data: {
+        title: 'Supprimer ce cabinet ?',
+        message: `« ${c.nom} » et son historique seront retirés de la prospection.`,
+        onConfirm: () => deleteCabinet(c.id),
+      },
+    });
+
+  /** Crée un prospect « RDV pris » à partir d'un cabinet (audit calé, essai ou client). */
+  const sendCabinetToProspects = (c) => {
+    saveCabinet(c);
+    const notes = [
+      c.tel && `Tél. ${c.tel}`,
+      [c.adresse, [c.cp, c.ville].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+      c.logiciel && `Logiciel : ${c.logiciel}`,
+      c.notes,
+    ].filter(Boolean).join('\n');
+    dispatch({
+      type: 'prospect/save',
+      payload: {
+        id: uid('p'), nom: c.decideur || c.nom, entreprise: c.nom, secteur: 'Santé', canal: 'Téléphone',
+        statut: c.statut === 'client' ? 'converti' : 'rdv_pris', dateContact: todayISO(), notes,
+      },
+    });
+    closeModal();
+    navigate('pipeline');
+  };
+
+  const exportCabinets = () => {
+    const blob = new Blob(['\ufeff' + toCSV(cabinets)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `prospection-${todayISO()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
   const markFollowedUp = (id) => dispatch({ type: 'prospect/markFollowedUp', id });
   const changeStatus = (id, statut) => dispatch({ type: 'prospect/status', id, statut });
 
@@ -94,10 +146,11 @@ export default function App() {
   /* ---------- Compteurs de la sidebar ---------- */
   const counters = useMemo(
     () => ({
+      prospection: dueFollowUps(cabinets).length,
       taches: getDueFollowUps(prospects, settings.followUpDays).length,
       paiements: getLatePayments(payments).length,
     }),
-    [prospects, payments, settings.followUpDays],
+    [prospects, payments, settings.followUpDays, cabinets],
   );
 
   /* ---------- Action principale de la topbar ---------- */
@@ -110,6 +163,17 @@ export default function App() {
     dashboard: newProspectBtn,
     prospects: newProspectBtn,
     pipeline: newProspectBtn,
+    prospection: (
+      <div className="topbar__buttons">
+        <a className="btn btn--ghost topbar__secondary" href="/offre.html" target="_blank" rel="noopener noreferrer">
+          <Icon name="invoice" size={16} /> Page de l’offre
+        </a>
+        <button className="btn btn--ghost topbar__secondary" onClick={exportCabinets}>Exporter en CSV</button>
+        <button className="btn btn--primary" onClick={() => openCabinet(null)}>
+          <Icon name="plus" size={16} /> <span className="hide-xs">Ajouter un cabinet</span>
+        </button>
+      </div>
+    ),
     paiements: (
       <button className="btn btn--primary" onClick={() => openPayment(null)}>
         <Icon name="plus" size={16} /> <span className="hide-xs">Nouvelle facture</span>
@@ -121,6 +185,9 @@ export default function App() {
   const shared = { prospects, payments, settings };
   let content;
   switch (page) {
+    case 'prospection':
+      content = <Prospection cabinets={cabinets} onOpenCabinet={openCabinet} />;
+      break;
     case 'taches':
       content = <Tasks {...shared} onMarkFollowedUp={markFollowedUp} onOpenProspect={openProspect} />;
       break;
@@ -184,6 +251,20 @@ export default function App() {
             dispatch({ type: 'prospect/save', payload: p });
             createInvoiceFor(p);
           }}
+        />
+      )}
+
+      {modal?.kind === 'cabinet' && (
+        <CabinetModal
+          key={modal.data?.id || 'new'}
+          cabinet={modal.data}
+          onClose={closeModal}
+          onSave={(c, opts) => {
+            saveCabinet(c);
+            if (!opts?.keepOpen) closeModal();
+          }}
+          onDelete={askDeleteCabinet}
+          onSendToProspects={sendCabinetToProspects}
         />
       )}
 

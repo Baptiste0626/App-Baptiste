@@ -9,6 +9,7 @@ import { PAGES } from '../utils/constants';
 
 const PAGE_ICONS = {
   dashboard: 'dashboard',
+  prospection: 'phone',
   taches: 'tasks',
   prospects: 'users',
   pipeline: 'pipeline',
