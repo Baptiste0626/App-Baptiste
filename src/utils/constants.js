@@ -76,6 +76,7 @@ export const DEFAULT_SETTINGS = {
 /** Pages de l'application (clé = hash d'URL). */
 export const PAGES = [
   { key: 'dashboard', label: 'Dashboard' },
+  { key: 'prospection', label: 'Prospection' },
   { key: 'taches', label: 'Tâches' },
   { key: 'prospects', label: 'Prospects' },
   { key: 'pipeline', label: 'Pipeline' },

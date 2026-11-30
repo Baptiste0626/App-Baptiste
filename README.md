@@ -20,6 +20,7 @@ Puis ouvrir http://localhost:5173.
 ## Fonctionnalités
 
 - **Dashboard** : 6 indicateurs (prospects en cours, taux de conversion, relances en retard, total prospects, CA encaissé, montant en attente), relances à faire, factures en retard, derniers contacts.
+- **Prospection** : fichier des cabinets à démarcher pour l'offre « Secrétariat IA pour cabinet ». 30 cabinets autour de Nice déjà saisis (annuaires publics, coordonnées à vérifier), fiche par cabinet (décideur, logiciel, appels manqués, RDV non honorés, perte estimée, objection, historique), boutons rapides après un appel, relances, objectif de 3 cabinets contactés par semaine, export CSV, « Envoyer dans Prospects » pour passer un cabinet dans le pipeline. Page de l'offre : `public/offre.html`. Stockage à part sous la clé `baptiste:cabinets:v1`.
 - **Tâches** : relances dues (seuil configurable) avec « Marquer relancé » (statut → relancé, date de contact → aujourd'hui), relances à venir, premiers contacts.
 - **Prospects** : tableau avec recherche nom/entreprise, filtre par statut, édition en modale, suppression avec confirmation, « Créer une facture » pour les prospects convertis.
 - **Pipeline** : kanban par statut, glisser-déposer natif HTML5 (+ sélecteur de statut sur chaque carte pour les écrans tactiles).

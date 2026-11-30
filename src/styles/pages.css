@@ -396,3 +396,101 @@
     font-size: 18px;
   }
 }
+
+/* ---------- Prospection des cabinets ---------- */
+.topbar__buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cell-nowrap {
+  white-space: nowrap;
+}
+
+.cell-next .badge {
+  white-space: nowrap;
+}
+
+.table-foot {
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.cabinet-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.cabinet-quick__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cabinet-loss {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.cabinet-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.cabinet-check input {
+  width: auto;
+}
+
+.cabinet-delete {
+  color: var(--danger);
+}
+
+.cabinet-history {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cabinet-history ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cabinet-history p {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 859.98px) {
+  .topbar__secondary {
+    display: none;
+  }
+
+  .stats-grid.stats-grid--prospection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stats-grid--prospection .stat-card__hint {
+    display: none;
+  }
+}
